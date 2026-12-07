@@ -38,7 +38,7 @@ def _render_plan(graph: GreenhouseGraph, graph_repo: GraphRepository, df_diag: p
                             for e in edge_rows
                         ]
                     ),
-                    use_container_width=True,
+                    width='stretch',
                     hide_index=True,
                 )
             else:

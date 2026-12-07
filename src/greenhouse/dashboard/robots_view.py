@@ -58,14 +58,14 @@ def render_robot_card(robot: RobotState, graph: GreenhouseGraph | None = None, c
             return
 
         rid = robot.robot_id
-        if st.button('Почати обхід', key=f'start_{rid}', type='primary', use_container_width=True):
+        if st.button('Почати обхід', key=f'start_{rid}', type='primary', width='stretch'):
             fleet_ops.start_inspection(graph, [rid], _selected_plants(graph), get_process_manager())
             st.rerun(scope='fragment')
         b2, b3 = st.columns(2)
-        if b2.button('На стоянку', key=f'home_{rid}', use_container_width=True):
+        if b2.button('На стоянку', key=f'home_{rid}', width='stretch'):
             fleet_ops.send_home([rid], get_process_manager())
             st.rerun(scope='fragment')
-        if b3.button('Зупинити', key=f'stop_{rid}', use_container_width=True):
+        if b3.button('Зупинити', key=f'stop_{rid}', width='stretch'):
             fleet_ops.stop([rid])
             st.rerun(scope='fragment')
 
@@ -75,13 +75,13 @@ def render_robot_card(robot: RobotState, graph: GreenhouseGraph | None = None, c
         elif robot.process_running:
             c1, c2 = st.columns([2, 1])
             c1.caption('Програма робоплатформи запущена.')
-            if c2.button('Вимкнути', key=f'off_{rid}', use_container_width=True):
+            if c2.button('Вимкнути', key=f'off_{rid}', width='stretch'):
                 proc_mgr.stop_daemon(rid)
                 st.rerun(scope='fragment')
         else:
             c1, c2 = st.columns([2, 1])
             c1.caption('Програма робоплатформи не запущена. Вона запуститься сама, коли Ви дасте команду.')
-            if c2.button('Увімкнути', key=f'on_{rid}', use_container_width=True):
+            if c2.button('Увімкнути', key=f'on_{rid}', width='stretch'):
                 proc_mgr.start_daemon(rid)
                 st.rerun(scope='fragment')
 
@@ -111,13 +111,13 @@ def _live_robots(graph: GreenhouseGraph) -> None:
 
     ids = [r.robot_id for r in robots]
     a1, a2, a3, _ = st.columns([1, 1, 1, 1])
-    if a1.button('Почати обхід усіма', type='primary', use_container_width=True, disabled=not ids):
+    if a1.button('Почати обхід усіма', type='primary', width='stretch', disabled=not ids):
         fleet_ops.start_inspection(graph, ids, _selected_plants(graph), get_process_manager())
         st.rerun(scope='fragment')
-    if a2.button('Усіх на стоянку', use_container_width=True, disabled=not ids):
+    if a2.button('Усіх на стоянку', width='stretch', disabled=not ids):
         fleet_ops.send_home(ids, get_process_manager())
         st.rerun(scope='fragment')
-    if a3.button('Зупинити всіх', use_container_width=True, disabled=not ids):
+    if a3.button('Зупинити всіх', width='stretch', disabled=not ids):
         fleet_ops.stop(ids)
         st.rerun(scope='fragment')
 
@@ -137,7 +137,7 @@ def _live_robots(graph: GreenhouseGraph) -> None:
             'Подія': df['message'].astype(str).map(humanize),
         }
     )
-    st.dataframe(table, use_container_width=True, hide_index=True)
+    st.dataframe(table, width='stretch', hide_index=True)
 
 
 def render_robots_tab(graph: GreenhouseGraph) -> None:

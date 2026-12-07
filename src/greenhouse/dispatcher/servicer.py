@@ -81,7 +81,7 @@ class GreenhouseDispatcherServicer(greenhouse_pb2_grpc.GreenhouseDispatcherServi
             context.abort(grpc.StatusCode.UNAUTHENTICATED)
 
         if not principal.is_operator and principal.name != robot_id:
-            context.abort(grpc.StatusCode.PERMISSION_DENIED)
+            context.abort(grpc.StatusCode.PERMISSION_DENIED, f"Токен не дає права діяти від імені {robot_id[:80]}")
 
     def StopRobot(
         self,
