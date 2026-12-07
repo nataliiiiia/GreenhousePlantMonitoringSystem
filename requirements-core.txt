@@ -1,0 +1,4 @@
+# Спільне для диспетчера, dashboard і агента.
+grpcio>=1.86
+protobuf>=7.35.1
+networkx>=3.0

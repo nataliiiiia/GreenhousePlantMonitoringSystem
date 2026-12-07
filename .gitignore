@@ -1,0 +1,11 @@
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/buffers/*.db
+data/buffers/*.db-wal
+data/buffers/*.db-shm
+data/captures/*.jpg
+data/captures/*.png
+__pycache__/
+*.pyc
+.vscode/

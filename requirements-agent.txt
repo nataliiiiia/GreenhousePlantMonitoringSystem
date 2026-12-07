@@ -1,0 +1,6 @@
+# Агент робота: CoppeliaSim і розпізнавання хвороб (YOLO).
+-r requirements-core.txt
+numpy>=1.24
+opencv-python>=4.8
+ultralytics>=8.0
+coppeliasim-zmqremoteapi-client>=2.0

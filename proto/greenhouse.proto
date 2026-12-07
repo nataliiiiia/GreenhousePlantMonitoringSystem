@@ -1,0 +1,208 @@
+syntax = "proto3";
+
+package greenhouse;
+
+enum CVServiceStatus {
+  CV_STATUS_UNSPECIFIED = 0;
+  CV_STATUS_IDLE = 1;
+  CV_STATUS_ANALYZING = 2;
+  CV_STATUS_ERROR = 3;
+}
+
+enum CommandType {
+  COMMAND_UNSPECIFIED = 0;
+  COMMAND_CONTINUE = 1;
+  reserved 2;
+  reserved "COMMAND_PAUSE";
+  COMMAND_RETURN_TO_BASE = 3;
+  COMMAND_EMERGENCY_STOP = 4;
+  COMMAND_START_MISSION = 5;
+}
+
+message RouteRequest {
+  string robot_id = 1;
+  repeated string target_node_ids = 2;
+  int32 priority = 3;
+  string mission_id = 4;
+}
+
+message RouteResponse {
+  bool accepted = 1;
+  string error_message = 2;
+  string mission_id = 3;
+}
+
+message TelemetryData {
+  string robot_id = 1;
+  double x = 2;
+  double y = 3;
+  double theta = 4;
+  float battery_level = 5;
+  CVServiceStatus cv_status = 6;
+  int32 wifi_signal_dbm = 7;
+  int64 timestamp_ms = 8;
+  repeated string active_mission_ids = 9;
+}
+
+message StartMission {
+  string mission_id = 1;
+  repeated string target_node_ids = 2;
+}
+
+message ReturnToBaseCommand {
+  string base_node_id = 1;
+  string mission_id = 2;
+}
+
+message ControlCommand {
+  CommandType command = 1;
+  string message = 2;
+  int64 timestamp_ms = 3;
+  oneof payload {
+    StartMission start_mission = 4;
+    ReturnToBaseCommand return_to_base = 5;
+  }
+}
+
+message BoundingBox {
+  float x_min = 1;
+  float y_min = 2;
+  float x_max = 3;
+  float y_max = 4;
+}
+
+message DiagnosisRecord {
+  string plant_id = 1;
+  int64 timestamp_ms = 2;
+  string disease_class = 3;
+  float confidence = 4;
+  string image_path = 5;
+  repeated BoundingBox detections = 6;
+  bytes image_jpeg = 7;
+}
+
+message SyncDiagnosesRequest {
+  string robot_id = 1;
+  repeated DiagnosisRecord records = 2;
+}
+
+message SyncDiagnosesResponse {
+  bool success = 1;
+  int32 synced_count = 2;
+  string error_message = 3;
+}
+
+message StopRequest {
+  string robot_id = 1;
+  string reason = 2;
+}
+
+message StopResponse {
+  bool delivered = 1;
+  string error_message = 2;
+}
+
+enum MissionOutcome {
+  MISSION_OUTCOME_UNSPECIFIED = 0;
+  MISSION_COMPLETED = 1;
+  MISSION_PARTIAL = 2;
+  MISSION_FAILED = 3;
+}
+
+message SkippedTarget {
+  string node_id = 1;
+  string reason = 2;
+}
+
+message MissionResultRequest {
+  string robot_id = 1;
+  string mission_id = 2;
+  MissionOutcome outcome = 3;
+  repeated string scanned_node_ids = 4;
+  repeated SkippedTarget skipped = 5;
+  bool returned_to_start = 6;
+}
+
+message MissionResultResponse {
+  bool accepted = 1;
+  string error_message = 2;
+}
+
+message RobotEvent {
+  string robot_id = 1;
+  string level = 2;
+  string message = 3;
+  int64 timestamp_ms = 4;
+}
+
+message RobotEventResponse {
+  bool accepted = 1;
+}
+
+message ReturnToBaseRequest {
+  string robot_id = 1;
+}
+
+message ReturnToBaseResponse {
+  bool accepted = 1;
+  bool delivered = 2;
+  string base_node_id = 3;
+  string error_message = 4;
+}
+
+message AisleRequest {
+  string robot_id = 1;
+  repeated string aisle_ids = 2;
+}
+
+message AisleResponse {
+  bool granted = 1;
+  string blocked_aisle_id = 2;
+  string holder_robot_id = 3;
+}
+
+message FleetPosesRequest {
+  string robot_id = 1;           
+}
+
+message RobotPose {
+  string robot_id = 1;
+  double x = 2;
+  double y = 3;
+  double theta = 4;
+  int64 timestamp_ms = 5;
+}
+
+message FleetPosesResponse {
+  repeated RobotPose robots = 1; 
+}
+
+message GraphRequest {
+  string robot_id = 1;
+}
+
+message GraphResponse {
+  string graph_json = 1;
+}
+
+service GreenhouseDispatcher {
+  rpc AssignRoute (RouteRequest) returns (RouteResponse);
+
+  rpc StreamTelemetry (stream TelemetryData) returns (stream ControlCommand);
+
+  rpc SyncDiagnoses (SyncDiagnosesRequest) returns (SyncDiagnosesResponse);
+
+  rpc StopRobot (StopRequest) returns (StopResponse);
+
+  rpc ReturnToBase (ReturnToBaseRequest) returns (ReturnToBaseResponse);
+
+  rpc ReportMissionResult (MissionResultRequest) returns (MissionResultResponse);
+
+  rpc ReportEvent (RobotEvent) returns (RobotEventResponse);
+
+  rpc ReserveAisles (AisleRequest) returns (AisleResponse);
+
+  rpc GetFleetPoses (FleetPosesRequest) returns (FleetPosesResponse);
+
+  rpc GetGraph (GraphRequest) returns (GraphResponse);
+}

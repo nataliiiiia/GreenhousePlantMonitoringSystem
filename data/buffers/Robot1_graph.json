@@ -1,0 +1,112 @@
+{
+  "nodes": {
+    "Base": {
+      "x": -0.7,
+      "y": 1.5,
+      "type": "base"
+    },
+    "plant_1_0": {
+      "x": 0.7,
+      "y": 0.8,
+      "type": "plant",
+      "plant_x": 1.5,
+      "plant_y": 0.8
+    },
+    "plant_1_1": {
+      "x": 0.7,
+      "y": 0.05,
+      "type": "plant",
+      "plant_x": 1.5,
+      "plant_y": 0.05
+    },
+    "plant_1_2": {
+      "x": 0.7,
+      "y": -0.82,
+      "type": "plant",
+      "plant_x": 1.5,
+      "plant_y": -0.82
+    },
+    "Turn_End": {
+      "x": 0.0,
+      "y": -1.5,
+      "type": "waypoint"
+    },
+    "plant_2_2": {
+      "x": -0.7,
+      "y": -0.8,
+      "type": "plant",
+      "plant_x": -1.6,
+      "plant_y": -0.8
+    },
+    "plant_2_1": {
+      "x": -0.7,
+      "y": 0.0,
+      "type": "plant",
+      "plant_x": -1.6,
+      "plant_y": 0.0
+    },
+    "plant_2_0": {
+      "x": -0.7,
+      "y": 0.8,
+      "type": "plant",
+      "plant_x": -1.5,
+      "plant_y": 0.8
+    },
+    "robot_1_base": {
+      "x": 0.7,
+      "y": 1.5,
+      "type": "base"
+    },
+    "platform_3_base": {
+      "x": 0.7,
+      "y": -1.5,
+      "type": "base"
+    }
+  },
+  "edges": [
+    [
+      "Base",
+      "plant_2_0"
+    ],
+    [
+      "plant_1_0",
+      "plant_1_1"
+    ],
+    [
+      "plant_1_1",
+      "plant_1_2"
+    ],
+    [
+      "plant_1_2",
+      "Turn_End"
+    ],
+    [
+      "Turn_End",
+      "plant_2_2"
+    ],
+    [
+      "plant_2_2",
+      "plant_2_1"
+    ],
+    [
+      "plant_2_1",
+      "plant_2_0"
+    ],
+    [
+      "Base",
+      "robot_1_base"
+    ],
+    [
+      "robot_1_base",
+      "plant_1_0"
+    ],
+    [
+      "Turn_End",
+      "platform_3_base"
+    ],
+    [
+      "platform_3_base",
+      "plant_1_2"
+    ]
+  ]
+}
