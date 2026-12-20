@@ -141,7 +141,7 @@ def _live_robots(graph: GreenhouseGraph) -> None:
 
 
 def render_robots_tab(graph: GreenhouseGraph) -> None:
-    st.subheader('робоплатформи')
+    st.subheader('Робоплатформи')
 
     plant_ids = graph.plant_ids
     with st.container(border=True):
@@ -205,14 +205,18 @@ def _render_robot_settings(graph: GreenhouseGraph) -> None:
 
     with col_del:
         with st.expander('Видалити робоплатформу', expanded=False):
-            if not configs:
-                st.caption('Ще немає збережених роботів.')
+            removable = sorted({r.robot_id for r in robots} | set(configs))
+            if not removable:
+                st.caption('Ще немає збережених робоплатформ.')
             else:
-                del_rid = st.selectbox('Оберіть робоплатформу', options=sorted(configs))
+                del_rid = st.selectbox('Оберіть робоплатформу', options=removable)
                 confirm = st.checkbox(f'Так, видалити «{del_rid}»', key='confirm_delete_robot')
                 if st.button('Видалити', disabled=not confirm):
                     proc_mgr.stop_daemon(del_rid)
-                    db_repo.robots.delete_robot_config(del_rid)
+                    db_repo.robots.delete_robot(del_rid)
+                    custom = st.session_state.get('custom_robots', [])
+                    if del_rid in custom:
+                        custom.remove(del_rid)
                     st.session_state.pop('confirm_delete_robot', None)
                     st.success(f'Робоплатформу «{del_rid}» видалено.')
                     st.rerun()

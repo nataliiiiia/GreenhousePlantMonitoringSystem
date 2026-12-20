@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from greenhouse.domain.models import TelemetrySnapshot
+from greenhouse.domain.models import ACTIVE_MISSION_STATUSES, MissionStatus, TelemetrySnapshot
 
 if TYPE_CHECKING:
     from .server_db import ServerDatabase
@@ -70,9 +70,15 @@ class RobotRepository:
                 (robot_id, base_node_id, updated_at_ms),
             )
 
-    def delete_robot_config(self, robot_id: str) -> None:
+    def delete_robot(self, robot_id: str) -> None:
+        statuses = tuple(ACTIVE_MISSION_STATUSES)
         with self._db.connect() as conn:
             conn.execute('DELETE FROM robot_configs WHERE robot_id = ?', (robot_id,))
+            conn.execute('DELETE FROM robots WHERE robot_id = ?', (robot_id,))
+            conn.execute(
+                f"UPDATE missions SET status = ? WHERE robot_id = ? AND status IN ({', '.join('?' for _ in statuses)})",
+                (MissionStatus.CANCELLED, robot_id, *statuses),
+            )
 
     def list_robot_configs(self) -> dict[str, str]:
         if not self._db.exists():

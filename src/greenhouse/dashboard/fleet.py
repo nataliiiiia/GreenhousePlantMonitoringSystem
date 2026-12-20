@@ -58,8 +58,9 @@ def load_fleet(db_repo: ServerDatabase, proc_mgr: AgentProcessManager) -> list[R
     configs = db_repo.robots.list_robot_configs()
     missions = db_repo.missions.list_latest_missions()
     custom: list[str] = st.session_state.get('custom_robots', [])
+    defaults = () if (telemetry or configs) else CONFIG.fleet.default_robots
     ids = (
-        set(CONFIG.fleet.default_robots)
+        set(defaults)
         | set(telemetry)
         | set(configs)
         | set(proc_mgr.running_robots())
