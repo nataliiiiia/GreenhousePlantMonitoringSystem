@@ -275,6 +275,14 @@ class MissionRunner:
             time.sleep(seconds)
 
     def _failure_reason(self, node_id: str) -> str:
+        failure = getattr(self._navigator, 'last_failure', None)
+        if failure == 'obstacle':
+            attempts = getattr(self._navigator, 'last_obstacle_attempts', 0)
+            return f"перешкода на шляху до {node_id}, об'їхати не вдалось ({attempts} спроб)"
+        if failure == 'timeout':
+            return f'не вдалось доїхати до {node_id} (таймаут)'
+        if failure == 'spin':
+            return f'не вдалось доїхати до {node_id} (робоплатформа крутилась на місці)'
         return f'не вдалось доїхати до {node_id}'
 
     def _follow_path(self, graph, nodes: list[str], stopped) -> tuple[str, str] | None:
@@ -394,3 +402,4 @@ class MissionRunner:
         self._reset_pose_to(graph, base_node_id)
         logger.info('[%s][RTB] Робоплатформа знаходиться на %s.', self._robot_id, base_node_id)
         return None
+ 

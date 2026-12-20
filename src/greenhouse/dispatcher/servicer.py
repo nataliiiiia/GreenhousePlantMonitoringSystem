@@ -78,7 +78,7 @@ class GreenhouseDispatcherServicer(greenhouse_pb2_grpc.GreenhouseDispatcherServi
         
         principal = principal_from_context(self._auth, context)
         if principal is None:
-            context.abort(grpc.StatusCode.UNAUTHENTICATED)
+            context.abort(grpc.StatusCode.UNAUTHENTICATED, 'Потрібен дійсний токен')
 
         if not principal.is_operator and principal.name != robot_id:
             context.abort(grpc.StatusCode.PERMISSION_DENIED, f"Токен не дає права діяти від імені {robot_id[:80]}")
@@ -334,3 +334,4 @@ class GreenhouseDispatcherServicer(greenhouse_pb2_grpc.GreenhouseDispatcherServi
 
     def _handle_telemetry(self, telemetry: greenhouse_pb2.TelemetryData, q: queue.Queue) -> None:
         q.put(self._fleet.on_telemetry(_snapshot(telemetry), set(telemetry.active_mission_ids)))
+ 
