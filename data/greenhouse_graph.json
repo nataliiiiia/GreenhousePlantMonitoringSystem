@@ -57,13 +57,17 @@
       "y": 1.5,
       "type": "base"
     },
-    "platform_3_base": {
+    "robot_2_base": {
       "x": 0.7,
       "y": -1.5,
       "type": "base"
     }
   },
   "edges": [
+    [
+      "Base",
+      "plant_1_0"
+    ],
     [
       "Base",
       "plant_2_0"
@@ -102,10 +106,10 @@
     ],
     [
       "Turn_End",
-      "platform_3_base"
+      "robot_2_base"
     ],
     [
-      "platform_3_base",
+      "robot_2_base",
       "plant_1_2"
     ]
   ]

@@ -71,7 +71,7 @@ def _render_plant_history(graph: GreenhouseGraph, df: pd.DataFrame, plant_ids: l
                     str(img),
                     caption=f'{local_time(row['timestamp_ms'], '%d.%m %H:%M')}: '
                     f'{diagnosis_label(str(row['disease_class']))}',
-                    width='stretch',
+                    use_container_width=True,
                 )
             shown += 1
             if shown >= 6:
@@ -88,7 +88,7 @@ def _render_plant_history(graph: GreenhouseGraph, df: pd.DataFrame, plant_ids: l
                     'Робоплатформа': history['robot_id'],
                 }
             ),
-            width='stretch',
+            use_container_width=True,
             hide_index=True,
         )
 
@@ -112,7 +112,7 @@ def _render_gallery(df: pd.DataFrame) -> None:
         with cols[idx % 4]:
             img = resolve_image_path(str(row['image_path']))
             if img is not None and img.exists():
-                st.image(str(img), width='stretch')
+                st.image(str(img), use_container_width=True)
             else:
                 st.caption('Фото недоступне')
             st.markdown(
@@ -141,3 +141,4 @@ def _render_statistics(df: pd.DataFrame) -> None:
         with c2:
             st.markdown('Скільки разів оглянуто кожну рослину')
             st.bar_chart(df['plant_id'].astype(str).map(node_label).value_counts(), color='#1b5e20')
+ 

@@ -163,7 +163,7 @@ def test_obstacle_skips_point_reports_event_and_goes_on():
     result = runner.run(ROW_1, stop_event=threading.Event())
 
     reason = result.skipped['plant_1_1']
-    assert reason == 'не вдалось доїхати до plant_1_1'
+    assert 'перешкода на шляху до plant_1_1' in reason and '3 спроб' in reason    
     assert result.scanned == ['plant_1_0', 'plant_1_2']
     assert runner._navigator.failed_tries == 1
     level, message = runner.client.events[0]
