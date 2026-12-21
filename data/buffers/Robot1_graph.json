@@ -2,7 +2,7 @@
   "nodes": {
     "Base": {
       "x": -0.7,
-      "y": 1.5,
+      "y": 1.8,
       "type": "base"
     },
     "plant_1_0": {
@@ -54,12 +54,7 @@
     },
     "robot_1_base": {
       "x": 0.7,
-      "y": 1.5,
-      "type": "base"
-    },
-    "platform_3_base": {
-      "x": 0.7,
-      "y": -1.5,
+      "y": 1.8,
       "type": "base"
     }
   },
@@ -93,20 +88,8 @@
       "plant_2_0"
     ],
     [
-      "Base",
-      "robot_1_base"
-    ],
-    [
       "robot_1_base",
       "plant_1_0"
-    ],
-    [
-      "Turn_End",
-      "platform_3_base"
-    ],
-    [
-      "platform_3_base",
-      "plant_1_2"
     ]
   ]
 }

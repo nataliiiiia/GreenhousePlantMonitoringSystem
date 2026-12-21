@@ -3,6 +3,8 @@ from __future__ import annotations
 import logging
 import queue
 import threading
+import time
+from typing import Any
 
 from greenhouse.config import CONFIG
 from greenhouse.domain.models import MissionResult
@@ -22,11 +24,45 @@ def is_rtb_mission(mission_id: str) -> bool:
 
 
 class AgentDaemon:
-    def __init__(self, robot_id: str, runner: MissionRunner, driver: RobotDriver, link: CommandLink) -> None:
+    BUFFER_SYNC_INTERVAL_SEC = 10.0
+    RESULT_RETRY_SEC = 120.0
+    RESULT_RETRY_INTERVAL_SEC = 3.0
+
+    def __init__(self, robot_id: str, runner: MissionRunner, driver: RobotDriver, link: CommandLink, buffer: Any = None) -> None:
         self._robot_id = robot_id
         self._runner = runner
         self._driver = driver
         self._link = link
+        self._buffer = buffer
+        self._last_sync = 0.0
+
+    def report_result(self, mission_id: str, result: MissionResult, shutdown_event: threading.Event | None = None) -> bool:
+        deadline = time.monotonic() + self.RESULT_RETRY_SEC
+        while True:
+            if self._link.report_mission_result(self._robot_id, mission_id, result):
+                return True
+            if time.monotonic() >= deadline or (shutdown_event is not None and shutdown_event.is_set()):
+                logger.error('[%s] Результат місії %s не доставлено.', self._robot_id, mission_id)
+                return False
+            time.sleep(self.RESULT_RETRY_INTERVAL_SEC)
+
+    def sync_pending(self, force: bool = False) -> int:
+        if self._buffer is None:
+            return 0
+        now = time.monotonic()
+        if not force and now - self._last_sync < self.BUFFER_SYNC_INTERVAL_SEC:
+            return 0
+        self._last_sync = now
+        try:
+            if not self._buffer.fetch_all():
+                return 0
+            sent = self._link.sync_buffer(self._robot_id, self._buffer)
+        except Exception:
+            logger.exception('[%s] Не вдалось дослати дані з буфера.', self._robot_id)
+            return 0
+        if sent:
+            logger.info('[%s] Дослано на сервер %d записів, зібраних без зв\'язку.', self._robot_id, sent)
+        return sent
 
     def run(
         self, stop_event: threading.Event, shutdown_event: threading.Event | None = None
@@ -103,6 +139,7 @@ class AgentDaemon:
                 try:
                     generation, mission_id, targets = mission_queue.get(timeout=0.5)
                 except queue.Empty:
+                    self.sync_pending()
                     continue
                 with stop_lock:
                     if generation != stop_generation[0]:
@@ -115,6 +152,7 @@ class AgentDaemon:
                     self.handle_command(mission_id, targets, stop_event, cv_status)
                 finally:
                     _release(mission_id)
+                    self.sync_pending(force=True)
 
         except KeyboardInterrupt:
             shutdown_event.set()
@@ -144,7 +182,7 @@ class AgentDaemon:
             else:
                 rtb.skip(target_base, reason)
             if mission_id != RTB_SENTINEL:
-                self._link.report_mission_result(self._robot_id, mission_id, rtb)
+                self.report_result(mission_id, rtb)
             return None
 
         cv_status[0] = greenhouse_pb2.CV_STATUS_ANALYZING
@@ -160,7 +198,7 @@ class AgentDaemon:
             result.returned_to_start = False
 
         if not result.stopped and not stop_event.is_set():
-            self._link.report_mission_result(self._robot_id, mission_id, result)
+            self.report_result(mission_id, result)
         return result
 
     def _on_command_error(self, what: str, exc: Exception, cv_status: list[int]) -> None:
@@ -175,3 +213,4 @@ class AgentDaemon:
             f'{what}. Робоплатформу зупинено. Деталі: {type(exc).__name__}: {exc}',
             'ERROR',
         )
+ 

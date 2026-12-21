@@ -111,7 +111,7 @@ def main() -> None:
         buffer_repo=buffer_repo,
         link=grpc_client,
     )
-    daemon = AgentDaemon(args.robot, runner, driver, grpc_client)
+    daemon = AgentDaemon(args.robot, runner, driver, grpc_client, buffer=buffer_repo)
     try:
         daemon.run(stop_event=stop_event)
     finally:
